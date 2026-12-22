@@ -1,0 +1,13 @@
+.git
+.github
+.agents
+.hoolicy
+.hooray
+.hoorayignore
+.omp
+.oracle
+target
+dist
+**/target
+**/__pycache__
+**/*.pyc

@@ -12,6 +12,7 @@ WORKDIR /src
 COPY . .
 
 ARG TARGETARCH
+ARG CARGO_BUILD_JOBS=2
 # Produce fully static musl binaries (no glibc dependency) for distroless/static.
 RUN case "${TARGETARCH:-$(uname -m)}" in \
       amd64|x86_64)  target=x86_64-unknown-linux-musl ;; \
@@ -19,7 +20,7 @@ RUN case "${TARGETARCH:-$(uname -m)}" in \
       *) echo "unsupported TARGETARCH=${TARGETARCH}" >&2; exit 1 ;; \
     esac \
     && rustup target add "$target" \
-    && cargo build --locked --release --target "$target" -p hoonarqube-cli -p hoonarqube-service \
+    && cargo build --locked --release --target "$target" -j "${CARGO_BUILD_JOBS}" -p hoonarqube-cli -p hoonarqube-service \
     && mkdir -p /out \
     && cp "target/$target/release/hoonarqube" /out/hoonarqube \
     && cp "target/$target/release/hoonarqube-service" /out/hoonarqube-service \

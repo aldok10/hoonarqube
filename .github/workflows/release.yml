@@ -187,49 +187,6 @@ jobs:
         if: runner.os == 'Linux' && contains(matrix.target, 'gnu')
         shell: bash
         env:
-          RELEASE_VERSION: ${{ needs.rebuild-prepare.outputs.version }}
-          TARGET: ${{ matrix.target }}
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y rpm
-          arch="x86_64"
-          if [[ "$TARGET" == aarch64-* ]]; then arch="aarch64"; fi
-          topdir="$(pwd)/dist/rpmbuild-${TARGET}"
-          mkdir -p "$topdir/BUILD" "$topdir/RPMS" "$topdir/SOURCES" "$topdir/SPECS" "$topdir/SRPMS"
-          {
-            printf 'Name: hoonarqube\n'
-            printf 'Version: %s\n' "${RELEASE_VERSION}"
-            printf 'Release: 1\n'
-            printf 'Summary: SonarQube-compatible static analyzer\n'
-            printf 'License: Apache-2.0\n'
-            printf 'URL: https://github.com/openhoo/hoonarqube\n'
-            printf 'BuildArch: %s\n' "${arch}"
-            printf '\n'
-            printf '%%description\n'
-            printf 'Hoonarqube is a Rust-native static analyzer with SonarQube-compatible rules and reporting.\n'
-            printf '\n'
-            printf '%%install\n'
-            printf 'mkdir -p %%{buildroot}/usr/bin\n'
-            printf 'mkdir -p %%{buildroot}/usr/share/doc/hoonarqube\n'
-            printf 'install -m 0755 %s/target/%s/release/hoonarqube %%{buildroot}/usr/bin/hoonarqube\n' "${PWD}" "${TARGET}"
-            printf 'install -m 0755 %s/target/%s/release/hoonarqube-service %%{buildroot}/usr/bin/hoonarqube-service\n' "${PWD}" "${TARGET}"
-            printf 'install -m 0644 %s/LICENSE %%{buildroot}/usr/share/doc/hoonarqube/copyright\n' "${PWD}"
-            printf 'install -m 0644 %s/README.md %%{buildroot}/usr/share/doc/hoonarqube/README.md\n' "${PWD}"
-            printf '\n'
-            printf '%%files\n'
-            printf '/usr/bin/hoonarqube\n'
-            printf '/usr/bin/hoonarqube-service\n'
-            printf '/usr/share/doc/hoonarqube/copyright\n'
-            printf '/usr/share/doc/hoonarqube/README.md\n'
-          } > "$topdir/SPECS/hoonarqube.spec"
-          rpmbuild --define "_topdir ${topdir}" -bb "$topdir/SPECS/hoonarqube.spec"
-          cp "$topdir"/RPMS/${arch}/hoonarqube-*.rpm "dist/hoonarqube-${RELEASE_VERSION}-${TARGET}.rpm"
-
-      - name: Package Linux .rpm
-        if: runner.os == 'Linux' && contains(matrix.target, 'gnu')
-        shell: bash
-        env:
           RELEASE_VERSION: ${{ needs.release.outputs.version }}
           TARGET: ${{ matrix.target }}
         run: |
@@ -383,7 +340,7 @@ jobs:
       - name: Sign release assets
         run: |
           set -euo pipefail
-          for artifact in dist/*.tar.gz dist/*.zip dist/*.deb dist/*.pkg dist/*.spdx.json dist/SHA256SUMS; do
+          for artifact in dist/*.tar.gz dist/*.zip dist/*.deb dist/*.rpm dist/*.pkg dist/*.spdx.json dist/SHA256SUMS; do
             [ -e "$artifact" ] || continue
             cosign sign-blob "$artifact" --bundle "${artifact}.sigstore.json" --yes
           done
@@ -586,6 +543,49 @@ jobs:
           } > "$pkgroot/DEBIAN/control"
           dpkg-deb --build --root-owner-group "$pkgroot" "dist/hoonarqube_${RELEASE_VERSION}_${arch}.deb"
 
+      - name: Package Linux .rpm
+        if: runner.os == 'Linux' && contains(matrix.target, 'gnu')
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.rebuild-prepare.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y rpm
+          arch="x86_64"
+          if [[ "$TARGET" == aarch64-* ]]; then arch="aarch64"; fi
+          topdir="$(pwd)/dist/rpmbuild-${TARGET}"
+          mkdir -p "$topdir/BUILD" "$topdir/RPMS" "$topdir/SOURCES" "$topdir/SPECS" "$topdir/SRPMS"
+          {
+            printf 'Name: hoonarqube\n'
+            printf 'Version: %s\n' "${RELEASE_VERSION}"
+            printf 'Release: 1\n'
+            printf 'Summary: SonarQube-compatible static analyzer\n'
+            printf 'License: Apache-2.0\n'
+            printf 'URL: https://github.com/openhoo/hoonarqube\n'
+            printf 'BuildArch: %s\n' "${arch}"
+            printf '\n'
+            printf '%%description\n'
+            printf 'Hoonarqube is a Rust-native static analyzer with SonarQube-compatible rules and reporting.\n'
+            printf '\n'
+            printf '%%install\n'
+            printf 'mkdir -p %%{buildroot}/usr/bin\n'
+            printf 'mkdir -p %%{buildroot}/usr/share/doc/hoonarqube\n'
+            printf 'install -m 0755 %s/target/%s/release/hoonarqube %%{buildroot}/usr/bin/hoonarqube\n' "${PWD}" "${TARGET}"
+            printf 'install -m 0755 %s/target/%s/release/hoonarqube-service %%{buildroot}/usr/bin/hoonarqube-service\n' "${PWD}" "${TARGET}"
+            printf 'install -m 0644 %s/LICENSE %%{buildroot}/usr/share/doc/hoonarqube/copyright\n' "${PWD}"
+            printf 'install -m 0644 %s/README.md %%{buildroot}/usr/share/doc/hoonarqube/README.md\n' "${PWD}"
+            printf '\n'
+            printf '%%files\n'
+            printf '/usr/bin/hoonarqube\n'
+            printf '/usr/bin/hoonarqube-service\n'
+            printf '/usr/share/doc/hoonarqube/copyright\n'
+            printf '/usr/share/doc/hoonarqube/README.md\n'
+          } > "$topdir/SPECS/hoonarqube.spec"
+          rpmbuild --define "_topdir ${topdir}" -bb "$topdir/SPECS/hoonarqube.spec"
+          cp "$topdir"/RPMS/${arch}/hoonarqube-*.rpm "dist/hoonarqube-${RELEASE_VERSION}-${TARGET}.rpm"
+
       - name: Package macOS .pkg
         if: runner.os == 'macOS'
         shell: bash
@@ -686,7 +686,12 @@ jobs:
           upload-release-assets: false
 
       - name: Generate checksums
-        run: cd dist && sha256sum -- *.tar.gz *.spdx.json | sort -k2 > SHA256SUMS
+        shell: bash
+        run: |
+          cd dist
+          shopt -s nullglob
+          files=( *.tar.gz *.zip *.deb *.rpm *.pkg *.spdx.json )
+          sha256sum -- "${files[@]}" | sort -k2 > SHA256SUMS
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
@@ -694,7 +699,7 @@ jobs:
       - name: Sign release assets
         run: |
           set -euo pipefail
-          for artifact in dist/*.tar.gz dist/*.zip dist/*.deb dist/*.pkg dist/*.spdx.json dist/SHA256SUMS; do
+          for artifact in dist/*.tar.gz dist/*.zip dist/*.deb dist/*.rpm dist/*.pkg dist/*.spdx.json dist/SHA256SUMS; do
             [ -e "$artifact" ] || continue
             cosign sign-blob "$artifact" --bundle "${artifact}.sigstore.json" --yes
           done

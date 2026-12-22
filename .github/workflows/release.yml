@@ -80,10 +80,8 @@ jobs:
             packages: deb,rpm
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-musl
-            packages: apk
           - os: ubuntu-22.04-arm
             target: aarch64-unknown-linux-musl
-            packages: apk
           - os: macos-15-intel
             target: x86_64-apple-darwin
             packages: pkg
@@ -92,6 +90,9 @@ jobs:
             packages: pkg
           - os: windows-2022
             target: x86_64-pc-windows-msvc
+            packages: zip
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
             packages: zip
     runs-on: ${{ matrix.os }}
     permissions:
@@ -440,10 +441,8 @@ jobs:
             packages: deb,rpm
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-musl
-            packages: apk
           - os: ubuntu-22.04-arm
             target: aarch64-unknown-linux-musl
-            packages: apk
           - os: macos-15-intel
             target: x86_64-apple-darwin
             packages: pkg
@@ -452,6 +451,9 @@ jobs:
             packages: pkg
           - os: windows-2022
             target: x86_64-pc-windows-msvc
+            packages: zip
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
             packages: zip
     runs-on: ${{ matrix.os }}
     permissions:

@@ -13,7 +13,6 @@ const DERIVED: &str =
 
 struct Fixture(PathBuf);
 
-
 fn normalize_newlines(bytes: Vec<u8>) -> Vec<u8> {
     if !bytes.contains(&b'\r') {
         return bytes;

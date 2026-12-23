@@ -1467,12 +1467,22 @@ impl LanguageCatalog {
     }
 }
 
+fn normalize_lf(text: &str) -> std::borrow::Cow<'_, str> {
+    if text.as_bytes().contains(&b'\r') {
+        std::borrow::Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n"))
+    } else {
+        std::borrow::Cow::Borrowed(text)
+    }
+}
+
 /// Verifies snapshot and rule texts against the full audit contract.
 ///
 /// The rule texts must be given in [`LANGUAGES`] order. Error messages mirror the
 /// `xtask catalog audit` failures byte for byte.
 fn verify(snapshot_text: &str, rule_texts: [&str; 8]) -> Result<Catalog, String> {
-    let snapshot: Snapshot = toml::from_str(snapshot_text)
+    let snapshot_text = normalize_lf(snapshot_text);
+    let rule_texts: [std::borrow::Cow<'_, str>; 8] = rule_texts.map(normalize_lf);
+    let snapshot: Snapshot = toml::from_str(&snapshot_text)
         .map_err(|error| format!("catalog snapshot is invalid: {error}"))?;
     verify_snapshot(&snapshot)?;
     verify_community_evidence(&snapshot)?;
@@ -1482,7 +1492,7 @@ fn verify(snapshot_text: &str, rule_texts: [&str; 8]) -> Result<Catalog, String>
     let mut catalog_hasher = Sha256::new();
     let mut languages = Vec::with_capacity(LANGUAGES.len());
     for ((language_name, language_id, repository), rule_text) in
-        LANGUAGES.iter().copied().zip(rule_texts)
+        LANGUAGES.iter().copied().zip(rule_texts.iter())
     {
         let language = verify_language(
             &snapshot,
@@ -1569,10 +1579,11 @@ fn verify_snapshot(snapshot: &Snapshot) -> Result<(), String> {
 }
 
 fn verify_community_evidence(snapshot: &Snapshot) -> Result<(), String> {
-    if snapshot.community_evidence_sha256 != sha256(COMMUNITY_EVIDENCE_JSON.as_bytes()) {
+    let evidence_json = normalize_lf(COMMUNITY_EVIDENCE_JSON);
+    if snapshot.community_evidence_sha256 != sha256(evidence_json.as_bytes()) {
         return Err("Community scope evidence hash mismatch".to_owned());
     }
-    let evidence: CommunityResolution = serde_json::from_str(COMMUNITY_EVIDENCE_JSON)
+    let evidence: CommunityResolution = serde_json::from_str(&evidence_json)
         .map_err(|error| format!("Community artifact-resolution evidence is invalid: {error}"))?;
     if evidence.schema_version != 3 {
         return Err("unsupported Community evidence schema".to_owned());

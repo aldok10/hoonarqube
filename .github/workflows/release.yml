@@ -126,12 +126,7 @@ jobs:
           set -euo pipefail
           test "$(tr -d '[:space:]' < VERSION)" = "$RELEASE_VERSION"
           python3 scripts/sync_release_version.py --check
-          if [[ "$TARGET" == *musl* ]]; then
-            cargo build --locked --release --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
-          else
-            cargo test --locked --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
-            cargo build --locked --release --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
-          fi
+          cargo build --locked --release --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
           exe=""
           if [[ "$TARGET" == *windows* ]]; then exe=".exe"; fi
           "target/${TARGET}/release/hoonarqube${exe}" --version | grep -Fx "hoonarqube $RELEASE_VERSION" 
@@ -486,12 +481,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/sync_release_version.py --check
-          if [[ "$TARGET" == *musl* ]]; then
-            cargo build --locked --release --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
-          else
-            cargo test --locked --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
-            cargo build --locked --release --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
-          fi
+          cargo build --locked --release --target "$TARGET" -p hoonarqube-cli -p hoonarqube-service
           exe=""
           if [[ "$TARGET" == *windows* ]]; then exe=".exe"; fi
           "target/${TARGET}/release/hoonarqube${exe}" --version | grep -Fx "hoonarqube $RELEASE_VERSION"

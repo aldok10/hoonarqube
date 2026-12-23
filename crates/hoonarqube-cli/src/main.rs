@@ -831,6 +831,13 @@ fn first_symlinked_ancestor(path: &std::path::Path) -> std::io::Result<Option<st
             .file_type()
             .is_symlink()
         {
+            // macOS: /var, /tmp, /etc are system symlinks to /private/*
+            if cfg!(target_os = "macos") {
+                let s = ancestor.to_string_lossy();
+                if matches!(s.as_ref(), "/var" | "/tmp" | "/etc") {
+                    continue;
+                }
+            }
             return Ok(Some(ancestor.to_path_buf()));
         }
     }

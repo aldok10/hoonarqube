@@ -695,10 +695,15 @@ fn ensure_safe_destination(
     while let Some(path) = current {
         match symlink_metadata(path) {
             Ok(metadata) if metadata.file_type().is_symlink() => {
-                return Err(format!(
-                    "refusing to write through symlink {}",
-                    path.display()
-                ));
+                // macOS: /var, /tmp, /etc are system symlinks to /private/*
+                let dominated_by_system_alias = cfg!(target_os = "macos")
+                    && matches!(path.to_string_lossy().as_ref(), "/var" | "/tmp" | "/etc");
+                if !dominated_by_system_alias {
+                    return Err(format!(
+                        "refusing to write through symlink {}",
+                        path.display()
+                    ));
+                }
             }
             Ok(_) => {}
             Err(error) if error.kind() == ErrorKind::NotFound => {}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.1 (2026-12-23)
+
+### Bug Fixes
+
+- **cli:** make path normalization tests portable on windows (#8) (b0164d5)
+
+### Other Changes
+
+- **release:** use macos-15 runner for aarch64 apple build (#9) (b84bf7a)
+
 ## 0.13.0 (2026-12-23)
 
 ### Features

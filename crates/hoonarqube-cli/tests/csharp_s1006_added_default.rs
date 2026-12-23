@@ -13,6 +13,22 @@ const DERIVED: &str =
 
 struct Fixture(PathBuf);
 
+fn normalize_newlines(bytes: Vec<u8>) -> Vec<u8> {
+    if !bytes.contains(&b'\r') {
+        return bytes;
+    }
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'\r' && bytes.get(i + 1) == Some(&b'\n') {
+            i += 1;
+            continue;
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    out
+}
 impl Fixture {
     fn new(label: &str) -> Self {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -100,7 +116,10 @@ impl Fixture {
             "--output",
             "compiled",
         ]);
-        self.dotnet(&["compiled/S1006Runtime.dll"])
+        let mut out = self.dotnet(&["compiled/S1006Runtime.dll"]);
+        out.stdout = normalize_newlines(out.stdout);
+        out.stderr = normalize_newlines(out.stderr);
+        out
     }
 
     fn semantic_report(&self) -> Value {

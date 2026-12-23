@@ -4,7 +4,7 @@
 # Build (native arch): docker build -t hoonarqube:local .
 # Multi-arch: docker buildx build --platform linux/amd64,linux/arm64 -t hoonarqube:local .
 
-FROM rust:1.96.0-bookworm AS builder
+FROM rust:1.96.0-bookworm@sha256:5e2214abe154fe26e39f64488952e5c991eeed1d6d6da7cc8381ae83927f0cfc AS builder
 RUN apt-get update \
     && apt-get install -y --no-install-recommends musl-tools \
     && rm -rf /var/lib/apt/lists/*
@@ -26,7 +26,7 @@ RUN case "${TARGETARCH:-$(uname -m)}" in \
     && cp "target/$target/release/hoonarqube-service" /out/hoonarqube-service \
     && chmod 0755 /out/hoonarqube /out/hoonarqube-service
 
-FROM gcr.io/distroless/static-debian12:nonroot AS runtime
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab AS runtime
 COPY --from=builder /out/hoonarqube /usr/local/bin/hoonarqube
 COPY --from=builder /out/hoonarqube-service /usr/local/bin/hoonarqube-service
 USER nonroot:nonroot

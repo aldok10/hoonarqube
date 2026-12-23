@@ -685,6 +685,10 @@ fn write_baseline_atomically(
     rename_result
 }
 
+fn is_allowed_macos_system_symlink(path: &Path) -> bool {
+    // macOS: /var, /tmp, /etc are system symlinks to /private/*
+    cfg!(target_os = "macos") && matches!(path.to_string_lossy().as_ref(), "/var" | "/tmp" | "/etc")
+}
 fn ensure_safe_destination(
     destination: &Path,
     root: &Path,
@@ -694,7 +698,9 @@ fn ensure_safe_destination(
     let mut current = Some(destination);
     while let Some(path) = current {
         match symlink_metadata(path) {
-            Ok(metadata) if metadata.file_type().is_symlink() => {
+            Ok(metadata)
+                if metadata.file_type().is_symlink() && !is_allowed_macos_system_symlink(path) =>
+            {
                 return Err(format!(
                     "refusing to write through symlink {}",
                     path.display()

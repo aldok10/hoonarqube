@@ -48,7 +48,7 @@ jobs:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
       - name: Prepare protected-branch release
-        if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.workflow_run.head_commit.message, 'chore(release):')
+        if: github.event_name == 'workflow_dispatch' || !(startsWith(github.event.workflow_run.head_commit.message, 'chore(release):') || (startsWith(github.event.workflow_run.head_commit.message, 'Merge pull request') && contains(github.event.workflow_run.head_commit.message, 'chore(release): hoonarqube')))
         uses: openhoo/hooversion/actions/prepare-release@ac503b23b9b36ebbf39ee6103713c81f1f18b64d # v1.1.1
         with:
           version: ${{ env.HOOVERSION_VERSION }}
@@ -57,7 +57,7 @@ jobs:
 
       - name: Finalize protected-branch release
         id: finalize
-        if: github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, 'chore(release):')
+        if: github.event_name == 'workflow_run' && (startsWith(github.event.workflow_run.head_commit.message, 'chore(release):') || (startsWith(github.event.workflow_run.head_commit.message, 'Merge pull request') && contains(github.event.workflow_run.head_commit.message, 'chore(release): hoonarqube')))
         uses: openhoo/hooversion/actions/release@ac503b23b9b36ebbf39ee6103713c81f1f18b64d # v1.1.1
         with:
           version: ${{ env.HOOVERSION_VERSION }}

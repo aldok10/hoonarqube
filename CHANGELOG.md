@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.4 (2026-12-23)
+
+### Bug Fixes
+
+- **cli:** allow macos system symlink ancestors for temp paths (#12) (3d7428c)
+
+### Other Changes
+
+- **cli:** normalize csharp s1006 runtime output newlines on windows (#11) (d137e64)
+- **release:** build release targets without rerunning full test suite (#13) (699f465)
+
 ## 0.13.3 (2026-12-23)
 
 ### Bug Fixes

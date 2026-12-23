@@ -797,7 +797,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "hoonarqube"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-catalog",
  "hoonarqube-core",
@@ -806,7 +806,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-bench"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-core",
  "hoonarqube-csharp",
@@ -819,7 +819,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-catalog"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hex",
  "serde",
@@ -830,7 +830,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-cli"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "atomicwrites",
  "clap",
@@ -849,7 +849,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-core"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "base64",
  "hoonarqube-catalog",
@@ -879,7 +879,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-csharp"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-core",
  "hoonarqube-ir",
@@ -892,11 +892,11 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-dataflow"
-version = "0.13.2"
+version = "0.13.3"
 
 [[package]]
 name = "hoonarqube-gates"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-catalog",
  "hoonarqube-ir",
@@ -907,7 +907,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-go"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-dataflow",
  "hoonarqube-ir",
@@ -918,7 +918,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-ir"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -927,7 +927,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-java"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-ir",
  "regex",
@@ -937,7 +937,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-jsts"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-core",
  "hoonarqube-ir",
@@ -957,7 +957,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-python"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-ir",
  "ruff_python_ast",
@@ -968,7 +968,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-ruby"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-ir",
  "regex",
@@ -978,7 +978,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-rust"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "hoonarqube-ir",
  "regex",
@@ -988,7 +988,7 @@ dependencies = [
 
 [[package]]
 name = "hoonarqube-service"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "axum",
  "hex",
@@ -2803,18 +2803,18 @@ checksum = "d6a4b9ba8738cb4a4f399d37e266becfd475e75eb73425b87a05a2f2039ba63e"
 
 [[package]]
 name = "thiserror"
-version = "2.0.22"
+version = "2.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b7327c14fbbaded77b23f1429185cf047428534ba6ca9f748e5cc2dcafc32ba"
+checksum = "9db61b622b9f55b89547fe01fd3aa62b9a706d134861ddb1756ee1ddab6749e2"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.22"
+version = "2.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b986a5e7f7af45e778b1dfb9aa98546d812c3bb6b7250d58fefc5014e90b8e7b"
+checksum = "647b465dac7ed29b9fc76840e98499e8923b0a8f4c559590c8a5aead4a78422b"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3473,7 +3473,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "anyhow",
  "clap",

@@ -298,7 +298,7 @@ jobs:
   publish:
     name: Publish release assets
     needs: [release, artifacts]
-    if: needs.release.outputs.published == 'true'
+    if: ${{ always() && needs.release.outputs.published == 'true' && needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -653,7 +653,7 @@ jobs:
   rebuild-publish:
     name: Publish rebuilt assets
     needs: [rebuild-prepare, rebuild-assets]
-    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && inputs.tag != '' && !inputs.dry_run
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && inputs.tag != '' && !inputs.dry_run && needs.rebuild-prepare.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read

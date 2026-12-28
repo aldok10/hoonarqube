@@ -12,6 +12,7 @@ permissions:
 jobs:
   public-contracts:
     name: 25 public repositories against Sonar locations
+    if: github.repository == 'openhoo/hoonarqube'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

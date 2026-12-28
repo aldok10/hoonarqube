@@ -820,6 +820,11 @@ fn ensure_regular_source_matches(path: &std::path::Path, expected: &[u8]) -> std
     Ok(())
 }
 
+fn is_allowed_macos_system_symlink(path: &std::path::Path) -> bool {
+    // macOS: /var, /tmp, /etc are system symlinks to /private/*
+    cfg!(target_os = "macos") && matches!(path.to_string_lossy().as_ref(), "/var" | "/tmp" | "/etc")
+}
+
 /// Finds the nearest lexically named parent that is currently a symlink.
 /// Empty relative-path ancestors are skipped; inspection errors fail closed.
 fn first_symlinked_ancestor(path: &std::path::Path) -> std::io::Result<Option<std::path::PathBuf>> {
@@ -830,6 +835,7 @@ fn first_symlinked_ancestor(path: &std::path::Path) -> std::io::Result<Option<st
         if std::fs::symlink_metadata(ancestor)?
             .file_type()
             .is_symlink()
+            && !is_allowed_macos_system_symlink(ancestor)
         {
             return Ok(Some(ancestor.to_path_buf()));
         }
